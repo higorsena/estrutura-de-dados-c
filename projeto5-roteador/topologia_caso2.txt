@@ -1,0 +1,7 @@
+# Caso 2: dois componentes separados e o R7 isolado
+7 5
+R1 R2 4
+R2 R3 6
+R1 R3 15
+R4 R5 3
+R5 R6 2

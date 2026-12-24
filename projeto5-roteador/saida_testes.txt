@@ -1,0 +1,249 @@
+############################################################
+ PROJETO 5 - ROTEADOR DE PACOTES (DIJKSTRA): TESTES
+############################################################
+
+============================================================
+ CASO 1: CAMINHO MINIMO x CONEXAO DIRETA
+============================================================
+  [OK]    topologia lida do arquivo
+
+  Listas de adjacencia (vizinho, custo em ms):
+    R1   -> (R4, 10) -> (R3, 5) -> (R2, 40) -> NULL
+    R2   -> (R6, 12) -> (R5, 6) -> (R1, 40) -> NULL
+    R3   -> (R5, 7) -> (R4, 3) -> (R1, 5) -> NULL
+    R4   -> (R6, 8) -> (R5, 9) -> (R3, 3) -> (R1, 10) -> NULL
+    R5   -> (R2, 6) -> (R4, 9) -> (R3, 7) -> NULL
+    R6   -> (R2, 12) -> (R4, 8) -> NULL
+
+  Topologia: 6 roteadores, 9 conexoes
+
+                     [R2]                              [R3]
+                      .. .                        . . .  . .
+                    .  .   .                  . .        .   .
+                  .    .                . . .            .
+                .      .     .      . .                  .     .
+              40       .      . 5 .                      .        3
+            .          .. . .    .                       .         .
+                    . ..           .                     .           .
+          .   . . .    .             6                   .             .
+        . . .          .               .                 .               .
+    [R1]. . . . . . . 12  . . . . . .  10 . . . . . . .  7  . . . . . . [R4]
+                       .                 .               .          . . .
+                       .                   .             .    . . .   .
+                       .                     .           .. .
+                       .                       .    . . ..          .
+                       .                      .  8       .        9
+                       .                  . .      .     .      .
+                       .            . . .                .    .
+                       .        . .                  .   .  .
+                       .  . . .                        . ..
+                     [R6]                              [R5]
+
+
+  Passo a passo do Dijkstra:
+     1) extract_min -> R1 (distancia 0)
+        R4: inf -> 10 via R1
+        R3: inf -> 5 via R1
+        R2: inf -> 40 via R1
+     2) extract_min -> R3 (distancia 5)
+        R5: inf -> 12 via R3
+        R4: 10 -> 8 via R3
+     3) extract_min -> R4 (distancia 8)
+        R6: inf -> 16 via R4
+     4) extract_min -> R5 (distancia 12)
+        R2: 40 -> 18 via R5
+     5) extract_min -> R6 (distancia 16)
+     6) extract_min -> R2 (distancia 18)
+
+  Tabela de distancias a partir de R1:
+    roteador   distancia   predecessor
+    R1                 0   -
+    R2                18   R5
+    R3                 5   R1
+    R4                 8   R3
+    R5                12   R3
+    R6                16   R4
+
+  Calculando rota R1 -> R2
+
+  Topologia: 6 roteadores, 9 conexoes   (### = rota escolhida)
+
+                     [R2]                              [R3]
+                      ..##                        #####  # .
+                    .  .  ##                 #####       #   .
+                  .    .    #           #####            #
+                .      .     ##    #####                 #     .
+              40       .     ######                      #        3
+            .          .## 5     ##                      #         .
+                   #####           #                     #           .
+          .   #####    .             6                   #             .
+        .#####         .              ##                 #               .
+    [R1]# . . . . . . 12  . . . . 10  . # . . . . . . .  7  . . . . . . [R4]
+                       .                 ##              #          . . .
+                       .                   ##            #    . . .   .
+                       .                     #           #. .
+                       .                      ##     8  .#          .
+                       .                      . ##.      #        9
+                       .                  . .     ##     #      .
+                       .            . . .           #    #    .
+                       .        . .                  ##  #  .
+                       .  . . .                        ###.
+                     [R6]                              [R5]
+
+
+  Rota encontrada: R1 -> R3 -> R5 -> R2
+    salto 1: R1 -> R3   latencia 5 ms   (acumulado 5 ms)
+    salto 2: R3 -> R5   latencia 7 ms   (acumulado 12 ms)
+    salto 3: R5 -> R2   latencia 6 ms   (acumulado 18 ms)
+  Latencia total: 18 ms (3 saltos)
+
+  [OK]    custo total 18 ms, menor que os 40 ms da conexao direta
+  [OK]    rota escolhida: R1 -> R3 -> R5 -> R2
+  [OK]    R4 melhorou de 10 para 8 ms passando por R3 (decrease_key)
+
+============================================================
+ CASO 2: REDE DESCONEXA (NO INALCANCAVEL)
+============================================================
+  [OK]    topologia lida do arquivo
+
+  Topologia: 7 roteadores, 5 conexoes
+                                         . . .[R3]
+                           . . .  6  . .    . .
+                 [R2]. . .              . .
+                  .                 . .
+                .               . .
+              .             . .
+                        . 15                                         [R4]
+             4      . .                                                .
+          .     . .                                                    .
+            . .                                                        .
+        . .                                                            .
+    [R1]                                                               3
+                                                                       .
+                                                                       .
+                                                                       .
+                                                                       .
+                                                                     [R5]
+                                                                   . .
+                                                               . .
+                                                            2
+                 [R7]                                  . .
+                                                   . .
+                                              [R6]
+
+  Tabela de distancias a partir de R1:
+    roteador   distancia   predecessor
+    R1                 0   -
+    R2                 4   R1
+    R3                10   R2
+    R4               inf   -
+    R5               inf   -
+    R6               inf   -
+    R7               inf   -
+
+  Calculando rota R1 -> R5
+  SEM ROTA: R5 e inalcancavel a partir de R1 (rede desconexa).
+  [OK]    R1 -> R5: sem rota (outro componente)
+
+  Calculando rota R1 -> R7
+  SEM ROTA: R7 e inalcancavel a partir de R1 (rede desconexa).
+  [OK]    R1 -> R7: sem rota (roteador isolado)
+  [OK]    dentro do componente a rota continua certa (R1 -> R3 = 10)
+  [OK]    a partir de R4: R6 custa 5 ms e R1 e inalcancavel
+
+============================================================
+ CASO 3: REDE LINEAR (A=R1 <-> B=R2 <-> C=R3 <-> D=R4)
+============================================================
+  [OK]    topologia lida do arquivo
+
+  Listas de adjacencia (vizinho, custo em ms):
+    R1   -> (R2, 5) -> NULL
+    R2   -> (R3, 3) -> (R1, 5) -> NULL
+    R3   -> (R4, 7) -> (R2, 3) -> NULL
+    R4   -> (R3, 7) -> NULL
+
+  Passo a passo do Dijkstra:
+     1) extract_min -> R1 (distancia 0)
+        R2: inf -> 5 via R1
+     2) extract_min -> R2 (distancia 5)
+        R3: inf -> 8 via R2
+     3) extract_min -> R3 (distancia 8)
+        R4: inf -> 15 via R3
+     4) extract_min -> R4 (distancia 15)
+
+  Calculando rota R1 -> R4
+
+  Topologia: 4 roteadores, 3 conexoes   (### = rota escolhida)
+                                      [R2]
+                                    ###   ###
+                                 ###         ###
+                              ###               ###
+                           ###                     ###
+                        ###                           ###
+                    ## 5                                 3 ##
+                 ###                                         ###
+              ###                                               ###
+           ###                                                     ###
+        ###                                                           ###
+    [R1]                                                                [R3]
+                                                                      ###
+                                                                   ###
+                                                                ###
+                                                             ###
+                                                          ###
+                                                      ## 7
+                                                   ###
+                                                ###
+                                             ###
+                                          ###
+                                      [R4]
+
+  Rota encontrada: R1 -> R2 -> R3 -> R4
+    salto 1: R1 -> R2   latencia 5 ms   (acumulado 5 ms)
+    salto 2: R2 -> R3   latencia 3 ms   (acumulado 8 ms)
+    salto 3: R3 -> R4   latencia 7 ms   (acumulado 15 ms)
+  Latencia total: 15 ms (3 saltos)
+
+  [OK]    grafo integro: pontas com 1 vizinho, meio com 2
+  [OK]    ida A -> D passa por todos: 15 ms
+  [OK]    volta D -> A: mesma latencia
+
+============================================================
+ EXTRA: MIN-HEAP ISOLADA
+============================================================
+  [OK]    1000 insert + 334 decrease_key: extract_min devolve tudo em ordem crescente
+
+============================================================
+ EXTRA: CONFERENCIA COM BELLMAN-FORD
+============================================================
+  500 redes aleatorias, 10690 destinos conferidos (5356 inalcancaveis)
+  [OK]    Dijkstra e Bellman-Ford deram a mesma distancia em todos os destinos
+
+============================================================
+ EXTRA: CASOS ESPECIAIS E ENTRADAS INVALIDAS
+============================================================
+  [OK]    topologia lida do arquivo
+  [OK]    origem igual ao destino: custo 0
+  [OK]    duas conexoes entre R1 e R2: usa a mais barata (custo decimal)
+[ERRO] nao foi possivel abrir 'nao_existe.txt'
+  [OK]    arquivo inexistente e recusado
+[ERRO] linha 2: custo '-5' invalido (deve ser um numero >= 0)
+  [OK]    custo negativo e recusado
+[ERRO] linha 2: conexao R1 - R9 invalida (roteadores vao de 1 a 2)
+  [OK]    roteador fora da faixa e recusado
+[ERRO] o arquivo anuncia 2 conexoes, mas so tem 1
+  [OK]    arquivo com conexoes faltando e recusado
+[ERRO] linha 1: esperado "numero_de_vertices numero_de_arestas"
+  [OK]    cabecalho invalido e recusado
+
+============================================================
+ DESEMPENHO (redes aleatorias com 4 conexoes por roteador)
+============================================================
+    roteadores   conexoes   tempo medio do Dijkstra
+          1000       4000        0.166 ms
+         10000      40000        2.460 ms
+        100000     400000       38.500 ms
+
+============================================================
+ RESULTADO: 23 OK, 0 falhas
+============================================================

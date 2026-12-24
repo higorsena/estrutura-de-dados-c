@@ -1,0 +1,382 @@
+﻿############################################################
+ PROJETO 4 - COMPRESSOR/DESCOMPRESSOR DE HUFFMAN: TESTES
+############################################################
+
+============================================================
+ EXEMPLO DIDATICO: "ABRACADABRA"
+============================================================
+  Construcao da arvore (cada passo une os 2 menores da Min-Heap):
+    passo  1: 1 + 1 -> no interno com 2
+    passo  2: 2 + 2 -> no interno com 4
+    passo  3: 2 + 4 -> no interno com 6
+    passo  4: 5 + 6 -> no interno com 11
+
+  >> comprimindo 'teste_abracadabra.txt' -> 'teste_abracadabra.huff'
+
+  Arvore de Huffman ([n] = no interno com frequencia n; 0 = esquerda, 1 = direita):
+    [11]  raiz  (5 folhas, altura 3)
+    |--0-- 'A' freq=5  codigo=0
+    `--1-- [6]
+          |--0-- [2]
+          |     |--0-- 'C' freq=1  codigo=100
+          |     `--1-- 'D' freq=1  codigo=101
+          `--1-- [4]
+                |--0-- 'B' freq=2  codigo=110
+                `--1-- 'R' freq=2  codigo=111
+
+  Tabela de codigos (5 simbolos):
+    simbolo   frequencia   bits   codigo
+    'A'                 5      1   0
+    'B'                 2      3   110
+    'R'                 2      3   111
+    'C'                 1      3   100
+    'D'                 1      3   101
+
+  +---------------- RELATORIO: COMPRESSAO ----------------
+  | Tamanho original .........         11 bytes
+  | Tamanho comprimido .......         38 bytes  (cabecalho 35 + dados 3)
+  | Taxa de compressao .......    345.45 %  (comprimido / original)
+  | Economia de espaco .......   -245.45 %
+  | Simbolos distintos .......          5
+  | Bits medios por byte .....      2.091  (era 8)
+  | Entropia de Shannon ......      2.040  (limite teorico)
+  | Tempo ....................     0.0010 s
+  +----------------------------------------------------------
+  [OK]    compressao concluida sem erro
+
+  >> descomprimindo 'teste_abracadabra.huff' -> 'teste_abracadabra_restaurado.txt'
+  [OK]    descompressao concluida sem erro
+  [OK]    diff original x restaurado = 0 bytes diferentes (11 bytes conferidos)
+  [OK]    dados ocupam 23 bits (contra 88 bits em ASCII)
+
+============================================================
+ CASO 1: ARQUIVO COM SIMBOLO UNICO (10000 x 'A')
+============================================================
+
+  >> comprimindo 'teste_unico.txt' -> 'teste_unico.huff'
+
+  Arvore de Huffman ([n] = no interno com frequencia n; 0 = esquerda, 1 = direita):
+    'A' freq=10000  codigo=0   (simbolo unico: a raiz ja e folha)
+
+  Tabela de codigos (1 simbolos):
+    simbolo   frequencia   bits   codigo
+    'A'             10000      1   0
+
+  +---------------- RELATORIO: COMPRESSAO ----------------
+  | Tamanho original .........      10000 bytes
+  | Tamanho comprimido .......       1265 bytes  (cabecalho 15 + dados 1250)
+  | Taxa de compressao .......     12.65 %  (comprimido / original)
+  | Economia de espaco .......     87.35 %
+  | Simbolos distintos .......          1
+  | Bits medios por byte .....      1.000  (era 8)
+  | Entropia de Shannon ......      0.000  (limite teorico)
+  | Tempo ....................     0.0060 s
+  +----------------------------------------------------------
+  [OK]    compressao concluida sem erro
+
+  >> descomprimindo 'teste_unico.huff' -> 'teste_unico_restaurado.txt'
+  [OK]    descompressao concluida sem erro
+  [OK]    diff original x restaurado = 0 bytes diferentes (10000 bytes conferidos)
+  [OK]    arvore com 1 folha: cada byte vira 1 bit (codigo "0")
+  [OK]    tamanho comprimido = cabecalho + n/8 bytes
+
+  >> comprimindo 'teste_um_byte.txt' -> 'teste_um_byte.huff'
+  [OK]    compressao concluida sem erro
+
+  >> descomprimindo 'teste_um_byte.huff' -> 'teste_um_byte_restaurado.txt'
+  [OK]    descompressao concluida sem erro
+  [OK]    diff original x restaurado = 0 bytes diferentes (1 bytes conferidos)
+
+============================================================
+ CASO 2: ARQUIVOS BINARIOS IRREGULARES
+============================================================
+
+  -- 2a) Arquivo executavel (copia do proprio programa compilado)
+
+  >> comprimindo 'teste_executavel.exe' -> 'teste_executavel.huff'
+
+  Arvore de Huffman ([n] = no interno com frequencia n; 0 = esquerda, 1 = direita):
+    [107629]  raiz  (256 folhas, altura 13)
+    |--0-- [46100]
+    |     |--0-- [20764]
+    |     |     |--0-- [10107]
+    |     |     |     |--0-- [5004]  ... subarvore com 6 folhas omitida
+    |     |     |     `--1-- [5103]  ... subarvore com 14 folhas omitida
+    |     |     `--1-- [10657]
+    |     |           |--0-- [5238]  ... subarvore com 12 folhas omitida
+    |     |           `--1-- [5419]  ... subarvore com 6 folhas omitida
+    |     `--1-- [25336]
+    |           |--0-- [11618]
+    |           |     |--0-- [5592]  ... subarvore com 23 folhas omitida
+    |           |     `--1-- [6026]  ... subarvore com 29 folhas omitida
+    |           `--1-- [13718]
+    |                 |--0-- [6539]  ... subarvore com 31 folhas omitida
+    |                 `--1-- [7179]  ... subarvore com 23 folhas omitida
+    `--1-- [61529]
+          |--0-- 0x00 freq=27248  codigo=10
+          `--1-- [34281]
+                |--0-- [15745]
+                |     |--0-- [7540]  ... subarvore com 20 folhas omitida
+                |     `--1-- [8205]  ... subarvore com 44 folhas omitida
+                `--1-- [18536]
+                      |--0-- [8931]  ... subarvore com 21 folhas omitida
+                      `--1-- [9605]  ... subarvore com 26 folhas omitida
+    (mostrando ate a profundidade 4; use -v para ver a arvore inteira)
+
+  Tabela de codigos (256 simbolos, mostrando os mais frequentes):
+    simbolo   frequencia   bits   codigo
+    0x00            27248      2   10
+    '$'              2723      5   00111
+    0xFF             2591      5   00100
+    '_'              2499      5   00000
+    0x01             2442      6   111111
+    0x89             2199      6   111000
+    0x04             1912      6   110011
+    't'              1789      6   011101
+    ' '              1380      6   010001
+    0x8B             1339      6   001100
+    'e'              1284      6   000111
+    'D'              1275      6   000101
+    ... mais 244 simbolos
+
+  +---------------- RELATORIO: COMPRESSAO ----------------
+  | Tamanho original .........     107629 bytes
+  | Tamanho comprimido .......      83281 bytes  (cabecalho 1290 + dados 81991)
+  | Taxa de compressao .......     77.38 %  (comprimido / original)
+  | Economia de espaco .......     22.62 %
+  | Simbolos distintos .......        256
+  | Bits medios por byte .....      6.094  (era 8)
+  | Entropia de Shannon ......      6.067  (limite teorico)
+  | Tempo ....................     3.3770 s
+  +----------------------------------------------------------
+  [OK]    compressao concluida sem erro
+
+  >> descomprimindo 'teste_executavel.huff' -> 'teste_executavel_restaurado.exe'
+  [OK]    descompressao concluida sem erro
+  [OK]    diff original x restaurado = 0 bytes diferentes (107629 bytes conferidos)
+  [OK]    executavel usa quase todos os 256 valores de byte
+
+  -- 2b) Imagem BMP 128x128 (24 bits)
+
+  >> comprimindo 'teste_imagem.bmp' -> 'teste_imagem.huff'
+
+  Arvore de Huffman ([n] = no interno com frequencia n; 0 = esquerda, 1 = direita):
+    [49206]  raiz  (22 folhas, altura 12)
+    |--0-- 0xDC freq=17534  codigo=0
+    `--1-- [31672]
+          |--0-- [14268]
+          |     |--0-- [5618]
+          |     |     |--0-- [2800]  ... subarvore com 2 folhas omitida
+          |     |     `--1-- [2818]  ... subarvore com 2 folhas omitida
+          |     `--1-- [8650]
+          |           |--0-- [3911]  ... subarvore com 14 folhas omitida
+          |           `--1-- [4739]  ... subarvore com 2 folhas omitida
+          `--1-- 0xDD freq=17404  codigo=11
+    (mostrando ate a profundidade 4; use -v para ver a arvore inteira)
+
+  Tabela de codigos (22 simbolos, mostrando os mais frequentes):
+    simbolo   frequencia   bits   codigo
+    0xDC            17534      1   0
+    0xDD            17404      2   11
+    ')'              2385      5   10111
+    '('              2354      5   10110
+    'Z'              1410      5   10011
+    0xC9             1408      5   10010
+    0xC8             1401      5   10001
+    '['              1399      5   10000
+    0x8D              978      6   101010
+    0xF1              966      6   101001
+    0xF0              963      6   101000
+    0x8C              951      7   1010111
+    ... mais 10 simbolos
+
+  +---------------- RELATORIO: COMPRESSAO ----------------
+  | Tamanho original .........      49206 bytes
+  | Tamanho comprimido .......      16207 bytes  (cabecalho 120 + dados 16087)
+  | Taxa de compressao .......     32.94 %  (comprimido / original)
+  | Economia de espaco .......     67.06 %
+  | Simbolos distintos .......         22
+  | Bits medios por byte .....      2.615  (era 8)
+  | Entropia de Shannon ......      2.525  (limite teorico)
+  | Tempo ....................     0.0080 s
+  +----------------------------------------------------------
+  [OK]    compressao concluida sem erro
+
+  >> descomprimindo 'teste_imagem.huff' -> 'teste_imagem_restaurada.bmp'
+  [OK]    descompressao concluida sem erro
+  [OK]    diff original x restaurado = 0 bytes diferentes (49206 bytes conferidos)
+
+  -- 2c) 50 000 bytes aleatorios (pior caso para Huffman)
+
+  >> comprimindo 'teste_aleatorio.bin' -> 'teste_aleatorio.huff'
+
+  Arvore de Huffman ([n] = no interno com frequencia n; 0 = esquerda, 1 = direita):
+    [50000]  raiz  (256 folhas, altura 8)
+    |--0-- [23599]
+    |     |--0-- [11364]
+    |     |     |--0-- [5517]
+    |     |     |     |--0-- [2693]  ... subarvore com 16 folhas omitida
+    |     |     |     `--1-- [2824]  ... subarvore com 16 folhas omitida
+    |     |     `--1-- [5847]
+    |     |           |--0-- [2889]  ... subarvore com 16 folhas omitida
+    |     |           `--1-- [2958]  ... subarvore com 16 folhas omitida
+    |     `--1-- [12235]
+    |           |--0-- [6041]
+    |           |     |--0-- [2999]  ... subarvore com 16 folhas omitida
+    |           |     `--1-- [3042]  ... subarvore com 16 folhas omitida
+    |           `--1-- [6194]
+    |                 |--0-- [3082]  ... subarvore com 16 folhas omitida
+    |                 `--1-- [3112]  ... subarvore com 16 folhas omitida
+    `--1-- [26401]
+          |--0-- [12778]
+          |     |--0-- [6309]
+          |     |     |--0-- [3137]  ... subarvore com 16 folhas omitida
+          |     |     `--1-- [3172]  ... subarvore com 16 folhas omitida
+          |     `--1-- [6469]
+          |           |--0-- [3209]  ... subarvore com 16 folhas omitida
+          |           `--1-- [3260]  ... subarvore com 16 folhas omitida
+          `--1-- [13623]
+                |--0-- [6650]
+                |     |--0-- [3298]  ... subarvore com 16 folhas omitida
+                |     `--1-- [3352]  ... subarvore com 16 folhas omitida
+                `--1-- [6973]
+                      |--0-- [3411]  ... subarvore com 16 folhas omitida
+                      `--1-- [3562]  ... subarvore com 16 folhas omitida
+    (mostrando ate a profundidade 4; use -v para ver a arvore inteira)
+
+  Tabela de codigos (256 simbolos, mostrando os mais frequentes):
+    simbolo   frequencia   bits   codigo
+    0x81              235      8   11111111
+    0x7F              230      8   11111101
+    0xEC              230      8   11111110
+    0x1A              228      8   11111011
+    0x1B              228      8   11111100
+    '|'               224      8   11111001
+    0xFB              224      8   11111010
+    ';'               222      8   11111000
+    0xC3              220      8   11110111
+    0xEE              219      8   11110110
+    'J'               218      8   11110100
+    0xEB              218      8   11110101
+    ... mais 244 simbolos
+
+  +---------------- RELATORIO: COMPRESSAO ----------------
+  | Tamanho original .........      50000 bytes
+  | Tamanho comprimido .......      51290 bytes  (cabecalho 1290 + dados 50000)
+  | Taxa de compressao .......    102.58 %  (comprimido / original)
+  | Economia de espaco .......     -2.58 %
+  | Simbolos distintos .......        256
+  | Bits medios por byte .....      8.000  (era 8)
+  | Entropia de Shannon ......      7.996  (limite teorico)
+  | Tempo ....................     0.0070 s
+  +----------------------------------------------------------
+  [OK]    compressao concluida sem erro
+
+  >> descomprimindo 'teste_aleatorio.huff' -> 'teste_aleatorio_restaurado.bin'
+  [OK]    descompressao concluida sem erro
+  [OK]    diff original x restaurado = 0 bytes diferentes (50000 bytes conferidos)
+  [OK]    dados aleatorios: codigo medio ~8 bits (incompressivel)
+
+============================================================
+ CASO 3: ARQUIVO VAZIO (0 bytes)
+============================================================
+
+  >> comprimindo 'teste_vazio.txt' -> 'teste_vazio.huff'
+
+  Arvore de Huffman ([n] = no interno com frequencia n; 0 = esquerda, 1 = direita):
+    (arvore vazia: o arquivo nao tem nenhum byte)
+
+  +---------------- RELATORIO: COMPRESSAO ----------------
+  | Tamanho original .........          0 bytes
+  | Tamanho comprimido .......         10 bytes  (cabecalho 10 + dados 0)
+  | Taxa de compressao ....... indefinida (arquivo original vazio)
+  | Tempo ....................     0.0010 s
+  +----------------------------------------------------------
+  [OK]    compressao concluida sem erro
+
+  >> descomprimindo 'teste_vazio.huff' -> 'teste_vazio_restaurado.txt'
+  [OK]    descompressao concluida sem erro
+  [OK]    diff original x restaurado = 0 bytes diferentes (0 bytes conferidos)
+  [OK]    .huff tem so o cabecalho minimo (10 bytes) e nenhum dado
+  [OK]    arquivo restaurado tem 0 bytes
+
+============================================================
+ EXTRA: ARQUIVO DE TEXTO
+============================================================
+
+  >> comprimindo 'teste_texto.txt' -> 'teste_texto.huff'
+
+  Arvore de Huffman ([n] = no interno com frequencia n; 0 = esquerda, 1 = direita):
+    [61800]  raiz  (28 folhas, altura 8)
+    |--0-- [25800]
+    |     |--0-- [10800]
+    |     |     |--0-- 's' freq=5100  codigo=000
+    |     |     `--1-- [5700]
+    |     |           |--0-- 'd' freq=2700  codigo=0010
+    |     |           `--1-- [3000]  ... subarvore com 2 folhas omitida
+    |     `--1-- [15000]
+    |           |--0-- [7200]
+    |           |     |--0-- 'r' freq=3600  codigo=0100
+    |           |     `--1-- [3600]  ... subarvore com 3 folhas omitida
+    |           `--1-- 'o' freq=7800  codigo=011
+    `--1-- [36000]
+          |--0-- [16500]
+          |     |--0-- [7800]
+          |     |     |--0-- 'i' freq=3900  codigo=1000
+          |     |     `--1-- [3900]  ... subarvore com 4 folhas omitida
+          |     `--1-- [8700]
+          |           |--0-- [4200]  ... subarvore com 2 folhas omitida
+          |           `--1-- 'a' freq=4500  codigo=1011
+          `--1-- [19500]
+                |--0-- ' ' freq=9600  codigo=110
+                `--1-- [9900]
+                      |--0-- [4800]  ... subarvore com 9 folhas omitida
+                      `--1-- 'e' freq=5100  codigo=1111
+    (mostrando ate a profundidade 4; use -v para ver a arvore inteira)
+
+  Tabela de codigos (28 simbolos, mostrando os mais frequentes):
+    simbolo   frequencia   bits   codigo
+    ' '              9600      3   110
+    'o'              7800      3   011
+    'e'              5100      4   1111
+    's'              5100      3   000
+    'a'              4500      4   1011
+    'i'              3900      4   1000
+    'r'              3600      4   0100
+    'd'              2700      4   0010
+    'c'              2400      5   11100
+    'm'              2100      5   10011
+    'n'              2100      5   10100
+    't'              2100      5   10101
+    ... mais 16 simbolos
+
+  +---------------- RELATORIO: COMPRESSAO ----------------
+  | Tamanho original .........      61800 bytes
+  | Tamanho comprimido .......      32138 bytes  (cabecalho 150 + dados 31988)
+  | Taxa de compressao .......     52.00 %  (comprimido / original)
+  | Economia de espaco .......     48.00 %
+  | Simbolos distintos .......         28
+  | Bits medios por byte .....      4.141  (era 8)
+  | Entropia de Shannon ......      4.107  (limite teorico)
+  | Tempo ....................     0.0070 s
+  +----------------------------------------------------------
+  [OK]    compressao concluida sem erro
+
+  >> descomprimindo 'teste_texto.huff' -> 'teste_texto_restaurado.txt'
+  [OK]    descompressao concluida sem erro
+  [OK]    diff original x restaurado = 0 bytes diferentes (61800 bytes conferidos)
+  [OK]    texto comprimido para menos de 60% do original
+
+============================================================
+ EXTRA: TRATAMENTO DE ERROS
+============================================================
+[ERRO] nao foi possivel abrir 'nao_existe.txt'
+  [OK]    arquivo de entrada inexistente e recusado
+[ERRO] 'teste_falso.huff' nao e um arquivo .huff valido (assinatura incorreta)
+  [OK]    arquivo sem a assinatura HUFF e recusado
+[ERRO] dados de 'teste_truncado.huff' terminaram antes do esperado (arquivo truncado)
+  [OK]    arquivo .huff truncado e detectado
+
+============================================================
+ RESULTADO: 35 OK, 0 falhas
+============================================================

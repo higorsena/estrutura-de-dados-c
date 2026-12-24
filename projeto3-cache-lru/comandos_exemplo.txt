@@ -1,0 +1,15 @@
+# Exemplo de entrada textual para o simulador de cache LRU
+# Uso: ./lru comandos_exemplo.txt
+CAP 3
+PUT 1 10
+PUT 2 20
+PUT 3 30
+PRINT
+GET 1
+PUT 4 40
+PRINT
+GET 2
+GET 3
+PUT 3 33
+PRINT
+FIM

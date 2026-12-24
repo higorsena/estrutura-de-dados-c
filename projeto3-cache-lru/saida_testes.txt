@@ -1,0 +1,182 @@
+﻿
+######## CASO 1: ESTOURO DE CAPACIDADE (EVICCAO) ########
+  Capacidade N = 3; inserindo N + 1 = 4 elementos (chaves 1, 2, 3, 4)
+  put(1, 100): inserida
+  put(2, 200): inserida
+  put(3, 300): inserida
+
+  +------------------------- CACHE LRU -------------------------+
+  | Tamanho: 3/3   Baldes da tabela hash: 3
+  | Lista (cabeca = mais recente -> cauda = menos recente):
+  | HEAD -> [3:300] <-> [2:200] <-> [1:100] <- TAIL
+  | Tabela hash (balde -> nos encadeados):
+  |   [ 0] -> (3:300) -> NULL
+  |   [ 1] -> (1:100) -> NULL
+  |   [ 2] -> (2:200) -> NULL
+  +-------------------------------------------------------------+
+
+  put(4, 400): cache cheia -> EVICCAO da chave 1 (valor 100)
+
+  +------------------------- CACHE LRU -------------------------+
+  | Tamanho: 3/3   Baldes da tabela hash: 3
+  | Lista (cabeca = mais recente -> cauda = menos recente):
+  | HEAD -> [4:400] <-> [3:300] <-> [2:200] <- TAIL
+  | Tabela hash (balde -> nos encadeados):
+  |   [ 0] -> (3:300) -> NULL
+  |   [ 1] -> (4:400) -> NULL
+  |   [ 2] -> (2:200) -> NULL
+  +-------------------------------------------------------------+
+
+  [OK]     o tamanho continua igual a capacidade (3)
+  [OK]     a nova cauda e a chave 2
+  [OK]     a cabeca e a chave 4, recem inserida
+  get(1) = -1  (nao encontrada)
+  [OK]     a chave 1 (antiga cauda) foi removida: get(1) = -1
+  get(2) = 200  (promovida para a cabeca)
+  get(3) = 300  (promovida para a cabeca)
+  get(4) = 400  (promovida para a cabeca)
+  [OK]     as chaves 2, 3 e 4 continuam na cache
+  [OK]     com N = 1000: so a chave 0 (a menos recente) foi removida
+
+######## CASO 2: ATUALIZACAO DE RECENCIA (PROMOTION) ########
+  Chaves: A = 1, B = 2, C = 3, D = 4. Capacidade 3.
+  put(1, 10): inserida
+  put(2, 20): inserida
+  put(3, 30): inserida
+
+  +------------------------- CACHE LRU -------------------------+
+  | Tamanho: 3/3   Baldes da tabela hash: 3
+  | Lista (cabeca = mais recente -> cauda = menos recente):
+  | HEAD -> [3:30] <-> [2:20] <-> [1:10] <- TAIL
+  | Tabela hash (balde -> nos encadeados):
+  |   [ 0] -> (3:30) -> NULL
+  |   [ 1] -> (1:10) -> NULL
+  |   [ 2] -> (2:20) -> NULL
+  +-------------------------------------------------------------+
+
+  Acessando A via get:
+  get(1) = 10  (promovida para a cabeca)
+
+  +------------------------- CACHE LRU -------------------------+
+  | Tamanho: 3/3   Baldes da tabela hash: 3
+  | Lista (cabeca = mais recente -> cauda = menos recente):
+  | HEAD -> [1:10] <-> [3:30] <-> [2:20] <- TAIL
+  | Tabela hash (balde -> nos encadeados):
+  |   [ 0] -> (3:30) -> NULL
+  |   [ 1] -> (1:10) -> NULL
+  |   [ 2] -> (2:20) -> NULL
+  +-------------------------------------------------------------+
+
+  [OK]     A foi promovida para a cabeca
+  [OK]     B passou a ser a cauda (menos recente)
+  Inserindo D:
+  put(4, 40): cache cheia -> EVICCAO da chave 2 (valor 20)
+
+  +------------------------- CACHE LRU -------------------------+
+  | Tamanho: 3/3   Baldes da tabela hash: 3
+  | Lista (cabeca = mais recente -> cauda = menos recente):
+  | HEAD -> [4:40] <-> [1:10] <-> [3:30] <- TAIL
+  | Tabela hash (balde -> nos encadeados):
+  |   [ 0] -> (3:30) -> NULL
+  |   [ 1] -> (4:40) -> (1:10) -> NULL
+  |   [ 2] -> NULL
+  +-------------------------------------------------------------+
+
+  get(2) = -1  (nao encontrada)
+  [OK]     B foi o alvo da eviccao: get(B) = -1
+  get(1) = 10  (promovida para a cabeca)
+  [OK]     A continua na cache, pois tinha sido promovida
+  get(3) = 30  (promovida para a cabeca)
+  get(4) = 40  (promovida para a cabeca)
+  [OK]     C e D continuam na cache
+
+######## CASO 3: ATUALIZACAO DE VALOR ########
+  Chave X = 24. Capacidade 3.
+  put(1, 10): inserida
+  put(24, 10): inserida
+
+  +------------------------- CACHE LRU -------------------------+
+  | Tamanho: 2/3   Baldes da tabela hash: 3
+  | Lista (cabeca = mais recente -> cauda = menos recente):
+  | HEAD -> [24:10] <-> [1:10] <- TAIL
+  | Tabela hash (balde -> nos encadeados):
+  |   [ 0] -> (24:10) -> NULL
+  |   [ 1] -> (1:10) -> NULL
+  |   [ 2] -> NULL
+  +-------------------------------------------------------------+
+
+  put(24, 20): valor atualizado (10 -> 20), promovida
+
+  +------------------------- CACHE LRU -------------------------+
+  | Tamanho: 2/3   Baldes da tabela hash: 3
+  | Lista (cabeca = mais recente -> cauda = menos recente):
+  | HEAD -> [24:20] <-> [1:10] <- TAIL
+  | Tabela hash (balde -> nos encadeados):
+  |   [ 0] -> (24:20) -> NULL
+  |   [ 1] -> (1:10) -> NULL
+  |   [ 2] -> NULL
+  +-------------------------------------------------------------+
+
+  [OK]     o tamanho da cache nao mudou (continua 2)
+  get(24) = 20  (promovida para a cabeca)
+  [OK]     get(X) retorna 20
+  [OK]     existe um unico no para X na tabela hash (sem duplicata)
+
+######## EXTRA: COLISOES, CAPACIDADE 1 E ERROS ########
+  put(1, 11): inserida
+  put(4, 44): inserida
+  put(7, 77): inserida
+
+  +------------------------- CACHE LRU -------------------------+
+  | Tamanho: 3/3   Baldes da tabela hash: 3
+  | Lista (cabeca = mais recente -> cauda = menos recente):
+  | HEAD -> [7:77] <-> [4:44] <-> [1:11] <- TAIL
+  | Tabela hash (balde -> nos encadeados):
+  |   [ 0] -> NULL
+  |   [ 1] -> (7:77) -> (4:44) -> (1:11) -> NULL
+  |   [ 2] -> NULL
+  +-------------------------------------------------------------+
+
+  get(1) = 11  (promovida para a cabeca)
+  get(4) = 44  (promovida para a cabeca)
+  get(7) = 77  (promovida para a cabeca)
+  [OK]     chaves que colidem no mesmo balde sao encontradas corretamente
+  put(10, 100): cache cheia -> EVICCAO da chave 1 (valor 11)
+
+  +------------------------- CACHE LRU -------------------------+
+  | Tamanho: 3/3   Baldes da tabela hash: 3
+  | Lista (cabeca = mais recente -> cauda = menos recente):
+  | HEAD -> [10:100] <-> [7:77] <-> [4:44] <- TAIL
+  | Tabela hash (balde -> nos encadeados):
+  |   [ 0] -> NULL
+  |   [ 1] -> (10:100) -> (7:77) -> (4:44) -> NULL
+  |   [ 2] -> NULL
+  +-------------------------------------------------------------+
+
+  get(1) = -1  (nao encontrada)
+  get(7) = 77  (promovida para a cabeca)
+  [OK]     a eviccao removeu o no certo da lista de colisao
+  put(5, 50): inserida
+  put(6, 60): cache cheia -> EVICCAO da chave 5 (valor 50)
+  get(5) = -1  (nao encontrada)
+  get(6) = 60  (promovida para a cabeca)
+  [OK]     capacidade 1: cada insercao nova substitui a anterior
+  get(99) = -1  (nao encontrada)
+  [OK]     get em cache vazia retorna -1
+  put(-5, 1): inserida
+  get(-5) = 1  (promovida para a cabeca)
+  [OK]     chaves negativas funcionam
+  [erro] lru_create(0): a capacidade deve ser positiva.
+  [OK]     lru_create(0) e recusada (retorna NULL)
+
+######## EXTRA: DESEMPENHO O(1) ########
+  2 milhoes de operacoes (metade get, metade put), chaves aleatorias
+    Capacidade | ns por operacao |    Acertos
+  -------------+----------------+-----------
+           100 |           39.0 |      50.0%
+         10000 |           42.0 |      50.0%
+       1000000 |           79.5 |      50.0%
+  O custo por operacao fica na mesma ordem de grandeza para qualquer
+  capacidade: get e put nao dependem do numero de elementos.
+
+================ RESULTADO: 20 OK, 0 FALHA(S) ================

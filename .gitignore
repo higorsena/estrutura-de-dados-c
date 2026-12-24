@@ -1,0 +1,7 @@
+*.exe
+*.o
+dados/
+resultados.csv
+teste_*
+tmp_topologia.txt
+*.huff

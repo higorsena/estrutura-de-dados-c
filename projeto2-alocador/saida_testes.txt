@@ -1,0 +1,250 @@
+﻿
+######## CASO 1: ESGOTAMENTO DE MEMORIA ########
+  meu_malloc(102400) #1 -> 00410048
+  meu_malloc(102400) #2 -> 00429050
+  meu_malloc(102400) #3 -> 00442058
+  meu_malloc(102400) #4 -> 0045b060
+  meu_malloc(102400) #5 -> 00474068
+  meu_malloc(102400) #6 -> 0048d070
+  meu_malloc(102400) #7 -> 004a6078
+  meu_malloc(102400) #8 -> 004bf080
+  meu_malloc(102400) #9 -> 004d8088
+  meu_malloc(102400) #10 -> 004f1090
+  meu_malloc(102400) #11 -> NULL (sem espaco continuo suficiente)
+
+================================ HEAP DUMP ================================
+ Inicio: 00410040   Fim: 00510040   Total: 1048576 bytes   Cabecalho: 8 bytes
+---------------------------------------------------------------------------
+ #   | Endereco (dados)   | Offset    | Dados (B)  | Total (B)  | Estado
+---------------------------------------------------------------------------
+ 0   | 410048             | 0         | 102400     | 102408     | Ocupado
+ 1   | 429050             | 102408    | 102400     | 102408     | Ocupado
+ 2   | 442058             | 204816    | 102400     | 102408     | Ocupado
+ 3   | 45b060             | 307224    | 102400     | 102408     | Ocupado
+ 4   | 474068             | 409632    | 102400     | 102408     | Ocupado
+ 5   | 48d070             | 512040    | 102400     | 102408     | Ocupado
+ 6   | 4a6078             | 614448    | 102400     | 102408     | Ocupado
+ 7   | 4bf080             | 716856    | 102400     | 102408     | Ocupado
+ 8   | 4d8088             | 819264    | 102400     | 102408     | Ocupado
+ 9   | 4f1090             | 921672    | 102400     | 102408     | Ocupado
+ 10  | 50a098             | 1024080   | 24488      | 24496      | Livre
+---------------------------------------------------------------------------
+ Mapa da memoria (enderecos crescentes, da esquerda para a direita):
+ +-----+------------------+-----+------------------+-----+------------------+
+ | CAB | OCUPADO  102400 B| CAB | OCUPADO  102400 B| CAB | OCUPADO  102400 B|
+ |   8 | #################|   8 | #################|   8 | #################|
+ +-----+------------------+-----+------------------+-----+------------------+
+ +-----+------------------+-----+------------------+-----+------------------+
+ | CAB | OCUPADO  102400 B| CAB | OCUPADO  102400 B| CAB | OCUPADO  102400 B|
+ |   8 | #################|   8 | #################|   8 | #################|
+ +-----+------------------+-----+------------------+-----+------------------+
+ +-----+------------------+-----+------------------+-----+------------------+
+ | CAB | OCUPADO  102400 B| CAB | OCUPADO  102400 B| CAB | OCUPADO  102400 B|
+ |   8 | #################|   8 | #################|   8 | #################|
+ +-----+------------------+-----+------------------+-----+------------------+
+ +-----+------------------+-----+------------------+
+ | CAB | OCUPADO  102400 B| CAB | LIVRE     24488 B|
+ |   8 | #################|   8 | .................|
+ +-----+------------------+-----+------------------+
+ (CAB = cabecalho de 8 bytes, '#' = Ocupado, '.' = Livre)
+ Blocos: 11 (livres: 1)   Ocupado: 1024000 B   Livre: 24488 B   Maior livre: 24488 B
+ Fragmentacao externa: 0.00%  (1 - maior_livre / total_livre)
+===========================================================================
+
+  [OK]     conseguiu alocar ao menos um bloco antes de esgotar
+  [OK]     nova alocacao de 100 KB retorna NULL
+  [OK]     maior bloco livre e menor que o pedido
+  [OK]     pedido maior que o heap inteiro retorna NULL
+  [OK]     alocacao pequena (1 KB) ainda cabe na sobra final
+
+================================ HEAP DUMP ================================
+ Inicio: 00410040   Fim: 00510040   Total: 1048576 bytes   Cabecalho: 8 bytes
+---------------------------------------------------------------------------
+ #   | Endereco (dados)   | Offset    | Dados (B)  | Total (B)  | Estado
+---------------------------------------------------------------------------
+ 0   | 410048             | 0         | 1048568    | 1048576    | Livre
+---------------------------------------------------------------------------
+ Mapa da memoria (enderecos crescentes, da esquerda para a direita):
+ +-----+------------------+
+ | CAB | LIVRE   1048568 B|
+ |   8 | .................|
+ +-----+------------------+
+ (CAB = cabecalho de 8 bytes, '#' = Ocupado, '.' = Livre)
+ Blocos: 1 (livres: 1)   Ocupado: 0 B   Livre: 1048568 B   Maior livre: 1048568 B
+ Fragmentacao externa: 0.00%  (1 - maior_livre / total_livre)
+===========================================================================
+
+  [OK]     apos liberar tudo, o heap volta a ser um unico bloco livre
+
+######## CASO 2: FRAGMENTACAO E REAPROVEITAMENTO ########
+  A = meu_malloc(100) -> 00410048
+  B = meu_malloc(200) -> 004100b8
+  C = meu_malloc(300) -> 00410188
+
+================================ HEAP DUMP ================================
+ Inicio: 00410040   Fim: 00510040   Total: 1048576 bytes   Cabecalho: 8 bytes
+---------------------------------------------------------------------------
+ #   | Endereco (dados)   | Offset    | Dados (B)  | Total (B)  | Estado
+---------------------------------------------------------------------------
+ 0   | 410048             | 0         | 104        | 112        | Ocupado
+ 1   | 4100b8             | 112       | 200        | 208        | Ocupado
+ 2   | 410188             | 320       | 304        | 312        | Ocupado
+ 3   | 4102c0             | 632       | 1047936    | 1047944    | Livre
+---------------------------------------------------------------------------
+ Mapa da memoria (enderecos crescentes, da esquerda para a direita):
+ +-----+------------------+-----+------------------+-----+------------------+
+ | CAB | OCUPADO     104 B| CAB | OCUPADO     200 B| CAB | OCUPADO     304 B|
+ |   8 | #################|   8 | #################|   8 | #################|
+ +-----+------------------+-----+------------------+-----+------------------+
+ +-----+------------------+
+ | CAB | LIVRE   1047936 B|
+ |   8 | .................|
+ +-----+------------------+
+ (CAB = cabecalho de 8 bytes, '#' = Ocupado, '.' = Livre)
+ Blocos: 4 (livres: 1)   Ocupado: 608 B   Livre: 1047936 B   Maior livre: 1047936 B
+ Fragmentacao externa: 0.00%  (1 - maior_livre / total_livre)
+===========================================================================
+
+  meu_free(B)
+
+================================ HEAP DUMP ================================
+ Inicio: 00410040   Fim: 00510040   Total: 1048576 bytes   Cabecalho: 8 bytes
+---------------------------------------------------------------------------
+ #   | Endereco (dados)   | Offset    | Dados (B)  | Total (B)  | Estado
+---------------------------------------------------------------------------
+ 0   | 410048             | 0         | 104        | 112        | Ocupado
+ 1   | 4100b8             | 112       | 200        | 208        | Livre
+ 2   | 410188             | 320       | 304        | 312        | Ocupado
+ 3   | 4102c0             | 632       | 1047936    | 1047944    | Livre
+---------------------------------------------------------------------------
+ Mapa da memoria (enderecos crescentes, da esquerda para a direita):
+ +-----+------------------+-----+------------------+-----+------------------+
+ | CAB | OCUPADO     104 B| CAB | LIVRE       200 B| CAB | OCUPADO     304 B|
+ |   8 | #################|   8 | .................|   8 | #################|
+ +-----+------------------+-----+------------------+-----+------------------+
+ +-----+------------------+
+ | CAB | LIVRE   1047936 B|
+ |   8 | .................|
+ +-----+------------------+
+ (CAB = cabecalho de 8 bytes, '#' = Ocupado, '.' = Livre)
+ Blocos: 4 (livres: 2)   Ocupado: 408 B   Livre: 1048136 B   Maior livre: 1047936 B
+ Fragmentacao externa: 0.02%  (1 - maior_livre / total_livre)
+===========================================================================
+
+  [OK]     liberar B cria um 'buraco' (2 blocos livres: B e o final)
+  D = meu_malloc(150) -> 004100b8
+
+================================ HEAP DUMP ================================
+ Inicio: 00410040   Fim: 00510040   Total: 1048576 bytes   Cabecalho: 8 bytes
+---------------------------------------------------------------------------
+ #   | Endereco (dados)   | Offset    | Dados (B)  | Total (B)  | Estado
+---------------------------------------------------------------------------
+ 0   | 410048             | 0         | 104        | 112        | Ocupado
+ 1   | 4100b8             | 112       | 152        | 160        | Ocupado
+ 2   | 410158             | 272       | 40         | 48         | Livre
+ 3   | 410188             | 320       | 304        | 312        | Ocupado
+ 4   | 4102c0             | 632       | 1047936    | 1047944    | Livre
+---------------------------------------------------------------------------
+ Mapa da memoria (enderecos crescentes, da esquerda para a direita):
+ +-----+------------------+-----+------------------+-----+------------------+
+ | CAB | OCUPADO     104 B| CAB | OCUPADO     152 B| CAB | LIVRE        40 B|
+ |   8 | #################|   8 | #################|   8 | .................|
+ +-----+------------------+-----+------------------+-----+------------------+
+ +-----+------------------+-----+------------------+
+ | CAB | OCUPADO     304 B| CAB | LIVRE   1047936 B|
+ |   8 | #################|   8 | .................|
+ +-----+------------------+-----+------------------+
+ (CAB = cabecalho de 8 bytes, '#' = Ocupado, '.' = Livre)
+ Blocos: 5 (livres: 2)   Ocupado: 560 B   Livre: 1047976 B   Maior livre: 1047936 B
+ Fragmentacao externa: 0.00%  (1 - maior_livre / total_livre)
+===========================================================================
+
+  [OK]     D reutilizou exatamente o endereco de B (First-Fit)
+  [OK]     D ficou antes de C, e nao no final do heap
+
+######## CASO 3: COALESCENCIA COMPLETA ########
+  A = meu_malloc(128) -> 00410048
+  B = meu_malloc(256) -> 004100d0
+  C = meu_malloc(512) -> 004101d8
+
+================================ HEAP DUMP ================================
+ Inicio: 00410040   Fim: 00510040   Total: 1048576 bytes   Cabecalho: 8 bytes
+---------------------------------------------------------------------------
+ #   | Endereco (dados)   | Offset    | Dados (B)  | Total (B)  | Estado
+---------------------------------------------------------------------------
+ 0   | 410048             | 0         | 128        | 136        | Ocupado
+ 1   | 4100d0             | 136       | 256        | 264        | Ocupado
+ 2   | 4101d8             | 400       | 512        | 520        | Ocupado
+ 3   | 4103e0             | 920       | 1047648    | 1047656    | Livre
+---------------------------------------------------------------------------
+ Mapa da memoria (enderecos crescentes, da esquerda para a direita):
+ +-----+------------------+-----+------------------+-----+------------------+
+ | CAB | OCUPADO     128 B| CAB | OCUPADO     256 B| CAB | OCUPADO     512 B|
+ |   8 | #################|   8 | #################|   8 | #################|
+ +-----+------------------+-----+------------------+-----+------------------+
+ +-----+------------------+
+ | CAB | LIVRE   1047648 B|
+ |   8 | .................|
+ +-----+------------------+
+ (CAB = cabecalho de 8 bytes, '#' = Ocupado, '.' = Livre)
+ Blocos: 4 (livres: 1)   Ocupado: 896 B   Livre: 1047648 B   Maior livre: 1047648 B
+ Fragmentacao externa: 0.00%  (1 - maior_livre / total_livre)
+===========================================================================
+
+  meu_free(A)
+  meu_free(B)   (B e vizinho de A, que esta livre -> fusao)
+
+================================ HEAP DUMP ================================
+ Inicio: 00410040   Fim: 00510040   Total: 1048576 bytes   Cabecalho: 8 bytes
+---------------------------------------------------------------------------
+ #   | Endereco (dados)   | Offset    | Dados (B)  | Total (B)  | Estado
+---------------------------------------------------------------------------
+ 0   | 410048             | 0         | 392        | 400        | Livre
+ 1   | 4101d8             | 400       | 512        | 520        | Ocupado
+ 2   | 4103e0             | 920       | 1047648    | 1047656    | Livre
+---------------------------------------------------------------------------
+ Mapa da memoria (enderecos crescentes, da esquerda para a direita):
+ +-----+------------------+-----+------------------+-----+------------------+
+ | CAB | LIVRE       392 B| CAB | OCUPADO     512 B| CAB | LIVRE   1047648 B|
+ |   8 | .................|   8 | #################|   8 | .................|
+ +-----+------------------+-----+------------------+-----+------------------+
+ (CAB = cabecalho de 8 bytes, '#' = Ocupado, '.' = Livre)
+ Blocos: 3 (livres: 2)   Ocupado: 512 B   Livre: 1048040 B   Maior livre: 1047648 B
+ Fragmentacao externa: 0.04%  (1 - maior_livre / total_livre)
+===========================================================================
+
+  [OK]     heap tem 3 blocos: [A+B livre] [C ocupado] [resto livre]
+  [OK]     bloco em A cresceu: tamanho = A + cabecalho de B + B
+           (tamanho A = 128, B = 256, bloco fundido = 392)
+  E = meu_malloc(384) -> 00410048
+  [OK]     E (maior que A e que B sozinhos) coube no bloco fundido A+B
+  meu_free(C)   (funde com o anterior E com o proximo)
+
+================================ HEAP DUMP ================================
+ Inicio: 00410040   Fim: 00510040   Total: 1048576 bytes   Cabecalho: 8 bytes
+---------------------------------------------------------------------------
+ #   | Endereco (dados)   | Offset    | Dados (B)  | Total (B)  | Estado
+---------------------------------------------------------------------------
+ 0   | 410048             | 0         | 1048568    | 1048576    | Livre
+---------------------------------------------------------------------------
+ Mapa da memoria (enderecos crescentes, da esquerda para a direita):
+ +-----+------------------+
+ | CAB | LIVRE   1048568 B|
+ |   8 | .................|
+ +-----+------------------+
+ (CAB = cabecalho de 8 bytes, '#' = Ocupado, '.' = Livre)
+ Blocos: 1 (livres: 1)   Ocupado: 0 B   Livre: 1048568 B   Maior livre: 1048568 B
+ Fragmentacao externa: 0.00%  (1 - maior_livre / total_livre)
+===========================================================================
+
+  [OK]     apos liberar C o heap volta a ser um unico bloco livre
+
+######## EXTRA: TRATAMENTO DE ERROS NO meu_free ########
+  [aviso] meu_free(0071fef4): ponteiro fora do heap - ignorado.
+  [aviso] meu_free(00410050): nao corresponde a um bloco alocado - ignorado.
+  [aviso] meu_free(00410048): liberacao dupla (double free) - ignorado.
+  [OK]     ponteiros invalidos e double free nao corromperam o heap
+  [OK]     meu_malloc(0) retorna NULL
+  [OK]     heap volta a ser um unico bloco livre
+
+================ RESULTADO: 16 OK, 0 FALHA(S) ================

@@ -1,0 +1,5 @@
+# Caso 3: cadeia A=R1, B=R2, C=R3, D=R4
+4 3
+R1 R2 5
+R2 R3 3
+R3 R4 7
